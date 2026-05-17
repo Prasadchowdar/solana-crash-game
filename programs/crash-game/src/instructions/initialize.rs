@@ -49,8 +49,11 @@ pub fn handler(
         min_bet_lamports > 0 && min_bet_lamports <= max_bet_lamports,
         CrashError::InvalidBetLimits
     );
+    // Make house_edge_bps meaningful: enforce it matches the RTP_BPS the RNG
+    // formula actually uses (avoids a silent mismatch between stored config
+    // and the on-chain probability calculation).
     require!(
-        (house_edge_bps as u64) < TOTAL_BPS,
+        (house_edge_bps as u64) + RTP_BPS == TOTAL_BPS,
         CrashError::InvalidHouseEdge
     );
 

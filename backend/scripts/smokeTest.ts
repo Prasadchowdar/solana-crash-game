@@ -12,8 +12,23 @@ import {
   LAMPORTS_PER_SOL,
   Transaction,
 } from "@solana/web3.js";
+import nacl from "tweetnacl";
+import bs58 from "bs58";
 
 import { config } from "../src/config";
+
+function signAction(
+  player: Keypair,
+  gameId: string,
+  action: "climb" | "cashout",
+) {
+  const timestamp = Math.floor(Date.now() / 1000);
+  const payload = `crash-game:action:${gameId}:${action}:${timestamp}`;
+  const signature = bs58.encode(
+    nacl.sign.detached(new TextEncoder().encode(payload), player.secretKey),
+  );
+  return { timestamp, signature };
+}
 
 const API = `http://localhost:${config.port}`;
 
@@ -98,6 +113,7 @@ async function main() {
     const action = await http("POST", "/api/game/action", {
       gameId: start.gameId,
       action: "climb",
+      ...signAction(player, start.gameId, "climb"),
     });
     if (action.success) {
       console.log(
@@ -116,6 +132,7 @@ async function main() {
     const cash = await http("POST", "/api/game/action", {
       gameId: start.gameId,
       action: "cashout",
+      ...signAction(player, start.gameId, "cashout"),
     });
     console.log(
       `  CASHOUT at step ${cash.currentStep} (${cash.multiplier / 100}x) — prize=${

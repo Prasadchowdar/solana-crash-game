@@ -62,6 +62,11 @@ echo "→ Initializing on-chain config + funding treasury ..."
 npm run init:program
 echo "✓ Bootstrap complete"
 
-# ---- 8. Start the API server ----
+# ---- 8. Compile + start the API server ----
+# Use the compiled JS in production (no ts-node overhead). The build is
+# done once per container start; cached for restarts via volumes if you
+# add one for /app/backend/dist.
+echo "→ Building TypeScript ..."
+npm run build
 echo "→ Starting backend API on :3001 ..."
-exec npm run dev
+exec npm start

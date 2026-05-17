@@ -13,6 +13,7 @@ enum GameStatus {
   ACTIVE   // Confirmed on-chain; player is climbing
   WON      // Cashed out (or jackpot) and settled
   LOST     // Busted on a climb and settled
+  FAILED   // create_game tx errored or never confirmed — distinct from LOST
 }
 
 enum StepAction {

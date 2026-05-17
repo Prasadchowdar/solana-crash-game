@@ -133,14 +133,25 @@ The whole game is a single commit-reveal scheme with an extra round to prevent b
 3. PLAYER signs tx with their wallet, submits to Solana directly.
 
 4. PLAYER → POST /api/game/confirm { gameId, signature }
-   Backend verifies tx is confirmed on-chain → status=ACTIVE.
-
-5. PLAYER → POST /api/game/action { gameId, action: "climb" }
    Backend:
-     a. Computes RNG with (platform_seed, userSeed, step_number) → success/fail
-     b. Logs step in game_steps table
-     c. If fail OR jackpot OR cashout → calls settle_game on-chain (reveals platform_seed)
-     d. The smart contract verifies SHA-256(platform_seed) == stored seedHash, then replays
+     a. Verifies the tx signature is confirmed on-chain
+     b. Fetches the on-chain Game PDA and byte-compares EVERY field
+        (player, bet_lamports, seed_hash, user_seed) against what we
+        committed to in the DB
+     c. Mismatch on ANY field → game flipped to FAILED, request rejected
+     d. All match → status=ACTIVE
+
+5. PLAYER → POST /api/game/action { gameId, action: "climb",
+                                      timestamp, signature }
+   The player wallet must sign this payload (ed25519):
+     "crash-game:action:<gameId>:<action>:<timestamp>"
+   Backend:
+     a. Verifies the signature against game.playerWallet
+     b. Rejects if timestamp is older than 120 seconds (replay protection)
+     c. Computes RNG with (platform_seed, userSeed, step_number) → success/fail
+     d. Logs step + advances state in a single prisma.$transaction (atomic)
+     e. If fail OR jackpot OR cashout → calls settle_game on-chain (reveals platform_seed)
+     f. The smart contract verifies SHA-256(platform_seed) == stored seedHash, then replays
         every climb to confirm the claimed sequence is what the RNG actually produces.
         Pays out the prize if the player won.
 
@@ -227,6 +238,35 @@ The contract structure can't be changed without a redeploy, but values like mult
 
 5. **Treasury cannot pay more than it can cover.** `create_game` rejects any bet whose max possible payout (`bet × 20`) exceeds the free Treasury balance.
 
+6. **`house_edge_bps` on `GameConfig` must agree with the RTP the contract uses.** `initialize` reverts with `InvalidHouseEdge` unless `house_edge_bps + 9500 == 10000`. Prevents an admin from misrepresenting house edge in the on-chain config.
+
+### Backend API — auth & validation
+
+The HTTP API has its own defensive checks layered on top of the on-chain guarantees:
+
+- **`/api/game/confirm` cross-checks chain state.** It doesn't just trust the tx signature the player submitted — it fetches the on-chain `Game` PDA and compares **every field** (`player`, `bet_lamports`, `seed_hash`, `user_seed`) against what we promised in `/prepare`+`/start`. A mismatch on any field flips the game to `FAILED` and returns 4xx. Blocks the attack: "submit any random confirmed signature to claim the game is active."
+
+- **`/api/game/action` requires a per-action ed25519 signature** from the player wallet. The payload is `crash-game:action:<gameId>:<action>:<timestamp>`. Without this, anyone who learned a `gameId` (via logs, response leaks, etc.) could play someone else's game.
+
+- **Timestamp freshness.** Action signatures older than 120 seconds are rejected. Limits the replay window.
+
+- **All POST bodies are zod-validated.** Malformed inputs return 400 with a structured error, never reach the game logic.
+
+- **`/api/game/prepare` is per-IP rate limited** (20/min). Stops trivial database abuse via mass game creation.
+
+- **`/api/game/active` never returns `platformSeed`.** Hidden until the game settles. Otherwise the player could simulate every future climb.
+
+### Game state machine
+
+| Status | Meaning |
+|---|---|
+| `PREPARED` | Backend has committed `seedHash`, awaiting player's `userSeed` |
+| `CREATED` | Both seeds locked, unsigned tx returned, awaiting player to sign + submit |
+| `ACTIVE` | On-chain `create_game` confirmed + fully validated against DB; player can climb/cashout |
+| `WON` | Cashed out (or jackpot) and settled on-chain |
+| `LOST` | Busted on a climb and settled on-chain |
+| `FAILED` | The player's `create_game` tx errored on-chain or its data didn't match the DB. **Distinct from `LOST`** — no bet was placed. |
+
 ### Pre-commit grinding defense (the two-round flow)
 
 Naive commit-reveal has a subtle weakness: whichever party commits **second** can grind. If the backend learns `userSeed` first, it can try many candidate `platform_seed` values and pick one that produces a bust for the player.
@@ -274,13 +314,20 @@ cargo test -p crash-game --lib rng
 
 3 tests — parity against 135 vectors, threshold spec, determinism.
 
-### RNG parity (TypeScript)
+### TypeScript tests (RNG parity + API security)
 
 ```bash
 cd backend && npm test
 ```
 
-Same 135 vectors verified from the TypeScript side. Identical outputs = the on-chain `settle_game` will accept whatever the backend computed off-chain.
+Runs **7 tests** via vitest:
+- 3 RNG parity tests (same 135 vectors verified from the TypeScript side — identical outputs prove the on-chain `settle_game` will accept whatever the backend computed off-chain)
+- 4 API security tests:
+  - `/api/game/confirm` rejects an unrelated signature (C1)
+  - `/api/game/action` requires valid signature — no sig, garbage sig, AND wrong-signer all rejected (C2)
+  - Stale timestamp signature is rejected (replay protection)
+
+The security tests need the backend running locally on `:3001`. Set `TEST_LIVE_API=0` to skip them and only run RNG parity offline.
 
 ### Smart contract integration
 
@@ -316,12 +363,33 @@ All endpoints return JSON. `BigInt` values are returned as decimal strings.
 | Method | Path | Body / Query | Returns |
 |---|---|---|---|
 | GET | `/api/config` | — | Ladder, bet limits, house edge, program ID |
-| POST | `/api/game/prepare` | `{ playerWallet, betLamports }` | `{ gameId, seedHash }` |
+| POST | `/api/game/prepare` | `{ playerWallet, betLamports }` (rate-limited 20/min/IP) | `{ gameId, seedHash }` |
 | POST | `/api/game/start` | `{ gameId, userSeed }` | `{ gameId, transaction (base64), seedHash, gamePda }` |
-| POST | `/api/game/confirm` | `{ gameId, signature }` | `{ status: "ACTIVE" }` |
-| POST | `/api/game/action` | `{ gameId, action: "climb"\|"cashout" }` | `{ success, currentStep, multiplier, gameOver, status, prizeLamports?, settleTxSig? }` |
+| POST | `/api/game/confirm` | `{ gameId, signature }` | `{ status: "ACTIVE" }` — also validates on-chain Game PDA matches DB |
+| POST | `/api/game/action` | `{ gameId, action: "climb"\|"cashout", timestamp, signature }` ¹ | `{ success, currentStep, multiplier, gameOver, status, prizeLamports?, settleTxSig? }` |
 | GET | `/api/game/active?playerWallet=...` | — | `{ game: <record or null> }` (platformSeed never leaked) |
 | GET | `/api/game/history?playerWallet=...&page=1&pageSize=10` | — | `{ items: GameRecord[], total, page, pageSize }` (includes platformSeed for settled games) |
+
+¹ For `/api/game/action`, `signature` is base58 ed25519 over `crash-game:action:<gameId>:<action>:<timestamp>`, signed by the player's wallet private key. `timestamp` is a unix-seconds value within ±120 seconds of server time. Example (TypeScript):
+
+```typescript
+import nacl from "tweetnacl";
+import bs58 from "bs58";
+
+const timestamp = Math.floor(Date.now() / 1000);
+const payload = `crash-game:action:${gameId}:${action}:${timestamp}`;
+const signature = bs58.encode(
+  nacl.sign.detached(new TextEncoder().encode(payload), player.secretKey)
+);
+
+await fetch("/api/game/action", {
+  method: "POST",
+  headers: { "content-type": "application/json" },
+  body: JSON.stringify({ gameId, action, timestamp, signature }),
+});
+```
+
+All POST bodies are zod-validated. Malformed inputs return 400 with a per-field error message.
 
 ---
 

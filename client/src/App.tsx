@@ -5,6 +5,8 @@ import {
   LAMPORTS_PER_SOL,
   Transaction,
 } from "@solana/web3.js";
+import nacl from "tweetnacl";
+import bs58 from "bs58";
 
 import { api, GameConfigResponse, GameRecord } from "./api";
 import { loadOrCreatePlayer, resetPlayer } from "./wallet";
@@ -138,12 +140,22 @@ export function App() {
     }
   };
 
+  const signAction = (gameId: string, action: "climb" | "cashout") => {
+    const timestamp = Math.floor(Date.now() / 1000);
+    const payload = `crash-game:action:${gameId}:${action}:${timestamp}`;
+    const signature = bs58.encode(
+      nacl.sign.detached(new TextEncoder().encode(payload), player.secretKey),
+    );
+    return { timestamp, signature };
+  };
+
   const climb = async () => {
     if (!activeGame) return;
     setBusy("Climbing…");
     setError(null);
     try {
-      const result = await api.action({ gameId: activeGame.id, action: "climb" });
+      const sig = signAction(activeGame.id, "climb");
+      const result = await api.action({ gameId: activeGame.id, action: "climb", ...sig });
       if (result.gameOver) {
         if (result.status === "WON") {
           setLastResult({
@@ -177,7 +189,8 @@ export function App() {
     setBusy("Cashing out…");
     setError(null);
     try {
-      const result = await api.action({ gameId: activeGame.id, action: "cashout" });
+      const sig = signAction(activeGame.id, "cashout");
+      const result = await api.action({ gameId: activeGame.id, action: "cashout", ...sig });
       setLastResult({
         won: true,
         multiplier: result.multiplier,

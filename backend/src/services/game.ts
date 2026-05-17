@@ -1,6 +1,8 @@
 import { randomBytes, createHash } from "crypto";
 import { PublicKey } from "@solana/web3.js";
 import { GameStatus, StepAction } from "@prisma/client";
+import bs58 from "bs58";
+import nacl from "tweetnacl";
 
 import { prisma } from "../db";
 import { config } from "../config";
@@ -11,7 +13,12 @@ import {
   successProbabilityBps,
 } from "./gameConfig";
 import { rngStep } from "./rng";
-import { buildCreateGameTx, connection, settleGame } from "./solana";
+import {
+  buildCreateGameTx,
+  connection,
+  fetchOnChainGame,
+  settleGame,
+} from "./solana";
 
 function sha256(buf: Buffer): Buffer {
   return createHash("sha256").update(buf).digest();
@@ -23,27 +30,26 @@ export class GameError extends Error {
   }
 }
 
+// Action signatures must be no more than this many seconds old to be accepted.
+// Prevents an attacker who captures a signed action from replaying it much
+// later (the natural game-end + PDA-close already prevents in-game replay).
+const ACTION_SIG_MAX_AGE_SECONDS = 120;
+
 export interface PrepareGameResult {
   gameId: string;
-  seedHash: string; // hex of SHA-256(platform_seed) — locked in BEFORE userSeed exists
+  seedHash: string;
 }
 
 export interface StartGameResult {
   gameId: string;
   transaction: string; // base64
-  seedHash: string; // hex — must match what prepareGame returned
+  seedHash: string;
   gamePda: string;
 }
 
 /**
- * Round 1 of the two-round commit-reveal protocol.
- *
- * Backend commits to platform_seed (via its hash) BEFORE the player submits
- * their userSeed. This prevents the backend from grinding many candidate
- * platform_seeds against a known userSeed to bias the outcome.
- *
- * The client should keep the returned seedHash and verify (in startGame's
- * response) that the same hash is embedded in the unsigned transaction.
+ * Round 1 of the two-round commit-reveal protocol. Backend commits to
+ * platform_seed BEFORE the player submits userSeed — anti-grinding.
  */
 export async function prepareGame(args: {
   playerWallet: string;
@@ -89,20 +95,12 @@ export async function prepareGame(args: {
     },
   });
 
-  return {
-    gameId: game.id,
-    seedHash: seedHash.toString("hex"),
-  };
+  return { gameId: game.id, seedHash: seedHash.toString("hex") };
 }
 
 /**
- * Round 2 of the two-round commit-reveal protocol.
- *
- * Player submits their userSeed AFTER seeing the seedHash from prepareGame.
- * Backend builds the unsigned create_game tx with the previously-committed
- * seedHash + the just-provided userSeed. The seedHash returned in this
- * response MUST equal the one from prepareGame — the client should verify
- * this before signing.
+ * Round 2 of the two-round commit-reveal protocol. Player submits userSeed
+ * after seeing seedHash. Backend builds the create_game tx with both.
  */
 export async function startGame(args: {
   gameId: string;
@@ -133,41 +131,85 @@ export async function startGame(args: {
     },
   });
 
-  return {
-    gameId: game.id,
-    transaction: txBase64,
-    seedHash: game.seedHash,
-    gamePda,
-  };
+  return { gameId: game.id, transaction: txBase64, seedHash: game.seedHash, gamePda };
 }
 
+/**
+ * Verifies a signed-and-submitted create_game tx by:
+ *   1. confirming the signature landed on chain
+ *   2. fetching the on-chain Game PDA
+ *   3. comparing every field (player, bet, seed_hash, user_seed) against
+ *      what's in our DB. The PDA only exists if create_game ran successfully
+ *      with those exact fields (Anchor's #[derive(Accounts)] enforces it).
+ *
+ * This blocks the attack: "submit any random confirmed signature, claim the
+ * game is active, get free RNG rolls." A mismatch flips the game to FAILED.
+ */
 export async function confirmGame(args: {
   gameId: string;
   signature: string;
 }): Promise<{ status: GameStatus }> {
   const game = await prisma.game.findUnique({ where: { id: args.gameId } });
   if (!game) throw new GameError("Game not found", 404);
+  if (game.status === GameStatus.ACTIVE) return { status: game.status };
   if (game.status !== GameStatus.CREATED) {
-    return { status: game.status };
+    throw new GameError(
+      `Cannot confirm: game is in status ${game.status}, expected CREATED`,
+    );
   }
 
-  // Confirm tx is finalized on-chain.
+  // 1. Confirm tx landed.
   const status = await connection.getSignatureStatus(args.signature, {
     searchTransactionHistory: true,
   });
   const conf = status.value?.confirmationStatus;
   if (conf !== "confirmed" && conf !== "finalized") {
-    throw new GameError(
-      `Transaction not yet confirmed (status=${conf ?? "unknown"})`,
-    );
+    throw new GameError(`Transaction not yet confirmed (status=${conf ?? "unknown"})`);
   }
   if (status.value?.err) {
     await prisma.game.update({
       where: { id: game.id },
-      data: { status: GameStatus.LOST }, // tx failed; treat as dead
+      data: { status: GameStatus.FAILED },
+    });
+    throw new GameError(`Transaction failed on-chain: ${JSON.stringify(status.value.err)}`);
+  }
+
+  // 2-3. Verify the on-chain Game PDA matches what we promised.
+  const onChain = await fetchOnChainGame(new PublicKey(game.playerWallet));
+  if (!onChain) {
+    await prisma.game.update({
+      where: { id: game.id },
+      data: { status: GameStatus.FAILED },
     });
     throw new GameError(
-      `Transaction failed on-chain: ${JSON.stringify(status.value.err)}`,
+      "No Game PDA exists on-chain for this player. The submitted signature did not create our game.",
+    );
+  }
+
+  const dbSeedHash = Buffer.from(game.seedHash, "hex");
+  const dbBet = BigInt(game.betLamports.toString());
+  const dbUserSeed = BigInt(game.userSeed ?? "0");
+
+  if (onChain.player.toBase58() !== game.playerWallet) {
+    await failGame(game.id);
+    throw new GameError("On-chain Game PDA player mismatch");
+  }
+  if (onChain.betLamports !== dbBet) {
+    await failGame(game.id);
+    throw new GameError(
+      `On-chain bet ${onChain.betLamports} != DB bet ${dbBet}`,
+    );
+  }
+  if (!onChain.seedHash.equals(dbSeedHash)) {
+    await failGame(game.id);
+    throw new GameError(
+      "On-chain seed_hash does not match committed value",
+    );
+  }
+  if (onChain.userSeed !== dbUserSeed) {
+    await failGame(game.id);
+    throw new GameError(
+      `On-chain user_seed ${onChain.userSeed} != DB ${dbUserSeed}`,
     );
   }
 
@@ -179,10 +221,58 @@ export async function confirmGame(args: {
   return { status: GameStatus.ACTIVE };
 }
 
+async function failGame(gameId: string) {
+  await prisma.game.update({
+    where: { id: gameId },
+    data: { status: GameStatus.FAILED },
+  });
+}
+
+/**
+ * Verifies an ed25519 signature from the player wallet over the canonical
+ * action payload. Throws GameError if invalid/expired/wrong signer.
+ *
+ * Canonical payload: `crash-game:action:<gameId>:<action>:<timestamp>`
+ *
+ * Why this exists (C2): without auth, anyone with a leaked gameId could play
+ * someone else's game. With this check, only the holder of the player's
+ * wallet private key can submit actions.
+ */
+function verifyActionSignature(args: {
+  playerWallet: string;
+  gameId: string;
+  action: "climb" | "cashout";
+  timestamp: number;
+  signature: string;
+}) {
+  const ageSec = Math.abs(Date.now() / 1000 - args.timestamp);
+  if (ageSec > ACTION_SIG_MAX_AGE_SECONDS) {
+    throw new GameError(
+      `Signature timestamp too old or in future (age=${Math.round(ageSec)}s)`,
+      401,
+    );
+  }
+
+  const payload = `crash-game:action:${args.gameId}:${args.action}:${args.timestamp}`;
+  const message = new TextEncoder().encode(payload);
+  let sig: Uint8Array;
+  let pub: Uint8Array;
+  try {
+    sig = bs58.decode(args.signature);
+    pub = new PublicKey(args.playerWallet).toBytes();
+  } catch (e) {
+    throw new GameError(`Invalid signature or wallet format: ${String(e)}`, 401);
+  }
+  const ok = nacl.sign.detached.verify(message, sig, pub);
+  if (!ok) {
+    throw new GameError("Action signature does not verify against player wallet", 401);
+  }
+}
+
 export interface ActionResult {
   success: boolean;
   currentStep: number;
-  multiplier: number; // ×100
+  multiplier: number;
   gameOver: boolean;
   status: GameStatus;
   prizeLamports?: string;
@@ -192,20 +282,43 @@ export interface ActionResult {
 export async function performAction(args: {
   gameId: string;
   action: "climb" | "cashout";
+  timestamp: number;
+  signature: string;
 }): Promise<ActionResult> {
   const game = await prisma.game.findUnique({
     where: { id: args.gameId },
-    include: { steps: true },
   });
   if (!game) throw new GameError("Game not found", 404);
   if (game.status !== GameStatus.ACTIVE) {
     throw new GameError(`Game not active (status=${game.status})`);
   }
 
+  // C2: ed25519 signature from the player's wallet over the action.
+  verifyActionSignature({
+    playerWallet: game.playerWallet,
+    gameId: game.id,
+    action: args.action,
+    timestamp: args.timestamp,
+    signature: args.signature,
+  });
+
   if (args.action === "climb") {
-    return doClimb(game.id, game.platformSeed, game.userSeed, game.stepsCompleted, BigInt(game.betLamports.toString()), game.playerWallet);
+    return doClimb(
+      game.id,
+      game.platformSeed,
+      game.userSeed ?? "0",
+      game.stepsCompleted,
+      BigInt(game.betLamports.toString()),
+      game.playerWallet,
+    );
   } else {
-    return doCashout(game.id, game.platformSeed, game.stepsCompleted, BigInt(game.betLamports.toString()), game.playerWallet);
+    return doCashout(
+      game.id,
+      game.platformSeed,
+      game.stepsCompleted,
+      BigInt(game.betLamports.toString()),
+      game.playerWallet,
+    );
   }
 }
 
@@ -226,88 +339,90 @@ async function doClimb(
   const bps = successProbabilityBps(currentStep);
   const success = rngStep(platformSeed, userSeed, targetStep, bps);
 
-  // Log the step regardless of outcome.
-  await prisma.gameStep.create({
-    data: {
-      gameId,
-      currentStep,
-      fromMultiplier: MULTIPLIERS[currentStep],
-      toMultiplier: MULTIPLIERS[targetStep],
-      successProbabilityBps: Number(bps),
-      success,
-      action: StepAction.CLIMB,
-    },
-  });
+  const stepData = {
+    gameId,
+    currentStep,
+    fromMultiplier: MULTIPLIERS[currentStep],
+    toMultiplier: MULTIPLIERS[targetStep],
+    successProbabilityBps: Number(bps),
+    success,
+    action: StepAction.CLIMB,
+  };
 
-  if (success) {
-    const newStep = targetStep;
-    const isJackpot = newStep === MAX_STEP;
-    if (isJackpot) {
-      // Auto-settle as WIN at max step.
-      const sig = await settleGame({
-        player: new PublicKey(playerWallet),
-        platformSeed,
-        climbsAttempted: newStep,
-      });
-      const prize = prizeLamports(betLamports, newStep);
-      await prisma.game.update({
+  if (success && targetStep < MAX_STEP) {
+    // D1: log step + advance step counter atomically.
+    await prisma.$transaction([
+      prisma.gameStep.create({ data: stepData }),
+      prisma.game.update({
         where: { id: gameId },
-        data: {
-          status: GameStatus.WON,
-          stepsCompleted: newStep,
-          prizeLamports: prize,
-          settleTxSig: sig,
-        },
-      });
-      return {
-        success: true,
-        currentStep: newStep,
-        multiplier: MULTIPLIERS[newStep],
-        gameOver: true,
-        status: GameStatus.WON,
-        prizeLamports: prize.toString(),
-        settleTxSig: sig,
-      };
-    }
-
-    await prisma.game.update({
-      where: { id: gameId },
-      data: { stepsCompleted: newStep },
-    });
+        data: { stepsCompleted: targetStep },
+      }),
+    ]);
     return {
       success: true,
-      currentStep: newStep,
-      multiplier: MULTIPLIERS[newStep],
+      currentStep: targetStep,
+      multiplier: MULTIPLIERS[targetStep],
       gameOver: false,
       status: GameStatus.ACTIVE,
     };
   }
 
-  // BUST: settle on-chain as a loss.
-  const climbsAttempted = currentStep + 1; // the climb that failed
+  // Game ends here: jackpot OR bust. Either way we settle on-chain first
+  // (it might revert), then commit the local state in a single tx.
+  const climbsAttempted = success ? MAX_STEP : currentStep + 1;
   const sig = await settleGame({
     player: new PublicKey(playerWallet),
     platformSeed,
     climbsAttempted,
   });
-  await prisma.game.update({
-    where: { id: gameId },
-    data: {
-      status: GameStatus.LOST,
-      // stepsCompleted unchanged — they didn't actually advance.
-      prizeLamports: 0n,
+
+  if (success) {
+    // Jackpot
+    const prize = prizeLamports(betLamports, MAX_STEP);
+    await prisma.$transaction([
+      prisma.gameStep.create({ data: stepData }),
+      prisma.game.update({
+        where: { id: gameId },
+        data: {
+          status: GameStatus.WON,
+          stepsCompleted: MAX_STEP,
+          prizeLamports: prize,
+          settleTxSig: sig,
+        },
+      }),
+    ]);
+    return {
+      success: true,
+      currentStep: MAX_STEP,
+      multiplier: MULTIPLIERS[MAX_STEP],
+      gameOver: true,
+      status: GameStatus.WON,
+      prizeLamports: prize.toString(),
       settleTxSig: sig,
-    },
-  });
-  return {
-    success: false,
-    currentStep,
-    multiplier: MULTIPLIERS[currentStep],
-    gameOver: true,
-    status: GameStatus.LOST,
-    prizeLamports: "0",
-    settleTxSig: sig,
-  };
+    };
+  } else {
+    // Bust
+    await prisma.$transaction([
+      prisma.gameStep.create({ data: stepData }),
+      prisma.game.update({
+        where: { id: gameId },
+        data: {
+          status: GameStatus.LOST,
+          prizeLamports: 0n,
+          settleTxSig: sig,
+        },
+      }),
+    ]);
+    return {
+      success: false,
+      currentStep,
+      multiplier: MULTIPLIERS[currentStep],
+      gameOver: true,
+      status: GameStatus.LOST,
+      prizeLamports: "0",
+      settleTxSig: sig,
+    };
+  }
 }
 
 async function doCashout(
@@ -319,18 +434,6 @@ async function doCashout(
 ): Promise<ActionResult> {
   const platformSeed = Buffer.from(platformSeedHex, "hex");
 
-  await prisma.gameStep.create({
-    data: {
-      gameId,
-      currentStep,
-      fromMultiplier: MULTIPLIERS[currentStep],
-      toMultiplier: MULTIPLIERS[currentStep],
-      successProbabilityBps: 0,
-      success: true,
-      action: StepAction.CASH_OUT,
-    },
-  });
-
   const sig = await settleGame({
     player: new PublicKey(playerWallet),
     platformSeed,
@@ -338,14 +441,28 @@ async function doCashout(
   });
   const prize = prizeLamports(betLamports, currentStep);
 
-  await prisma.game.update({
-    where: { id: gameId },
-    data: {
-      status: GameStatus.WON,
-      prizeLamports: prize,
-      settleTxSig: sig,
-    },
-  });
+  // D1: cash-out step + final game update in one transaction.
+  await prisma.$transaction([
+    prisma.gameStep.create({
+      data: {
+        gameId,
+        currentStep,
+        fromMultiplier: MULTIPLIERS[currentStep],
+        toMultiplier: MULTIPLIERS[currentStep],
+        successProbabilityBps: 0,
+        success: true,
+        action: StepAction.CASH_OUT,
+      },
+    }),
+    prisma.game.update({
+      where: { id: gameId },
+      data: {
+        status: GameStatus.WON,
+        prizeLamports: prize,
+        settleTxSig: sig,
+      },
+    }),
+  ]);
 
   return {
     success: true,
@@ -370,8 +487,6 @@ export async function getActiveGame(playerWallet: string) {
     orderBy: { createdAt: "desc" },
   });
   if (!game) return null;
-  // Provably-fair invariant: platform_seed MUST stay hidden until settle.
-  // It would let the player simulate every future climb otherwise.
   const { platformSeed, ...rest } = game;
   return rest;
 }
@@ -397,10 +512,5 @@ export async function getHistory(args: {
     prisma.game.count({ where }),
   ]);
 
-  return {
-    items,
-    total,
-    page: args.page,
-    pageSize: args.pageSize,
-  };
+  return { items, total, page: args.page, pageSize: args.pageSize };
 }

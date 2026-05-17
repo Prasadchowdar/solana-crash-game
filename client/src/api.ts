@@ -92,8 +92,12 @@ export const api = {
     http<StartGameResponse>("POST", "/api/game/start", body),
   confirm: (body: { gameId: string; signature: string }) =>
     http<{ status: string }>("POST", "/api/game/confirm", body),
-  action: (body: { gameId: string; action: "climb" | "cashout" }) =>
-    http<ActionResponse>("POST", "/api/game/action", body),
+  action: (body: {
+    gameId: string;
+    action: "climb" | "cashout";
+    timestamp: number;
+    signature: string;
+  }) => http<ActionResponse>("POST", "/api/game/action", body),
   active: (playerWallet: string) =>
     http<{ game: GameRecord | null }>(
       "GET",

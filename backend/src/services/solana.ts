@@ -143,3 +143,29 @@ export async function isGamePdaActive(player: PublicKey): Promise<boolean> {
   const acc = await connection.getAccountInfo(game);
   return acc !== null;
 }
+
+/**
+ * Fetches the on-chain Game PDA and returns its decoded fields, or null if
+ * the account doesn't exist. Used by /api/game/confirm to verify the player's
+ * create_game tx actually landed and matches what we promised.
+ */
+export async function fetchOnChainGame(player: PublicKey): Promise<{
+  player: PublicKey;
+  betLamports: bigint;
+  seedHash: Buffer;
+  userSeed: bigint;
+} | null> {
+  const [gp] = gamePda(player);
+  const info = await connection.getAccountInfo(gp);
+  if (!info) return null;
+  const decoded: any = (program.account as any).game.coder.accounts.decode(
+    "game",
+    info.data,
+  );
+  return {
+    player: decoded.player,
+    betLamports: BigInt(decoded.betLamports.toString()),
+    seedHash: Buffer.from(decoded.seedHash),
+    userSeed: BigInt(decoded.userSeed.toString()),
+  };
+}

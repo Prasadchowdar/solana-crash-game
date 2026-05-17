@@ -23,7 +23,6 @@
  */
 import { Connection, PublicKey } from "@solana/web3.js";
 import { createHash } from "crypto";
-import * as anchor from "@coral-xyz/anchor";
 
 import { config } from "../src/config";
 import { prisma } from "../src/db";
@@ -70,6 +69,9 @@ async function main() {
 
   const platformSeed = Buffer.from(game.platformSeed, "hex");
   const storedHash = Buffer.from(game.seedHash, "hex");
+  if (!game.userSeed) {
+    throw new Error("Game has no userSeed — was it ever started?");
+  }
   const userSeed = BigInt(game.userSeed);
 
   // 1. SEAL CHECK
@@ -122,9 +124,19 @@ async function main() {
   if (!tx) {
     console.log(`    ${YELLOW}⚠ Settle tx not found on-chain (validator restarted?). Skipping.${RESET}`);
   } else {
-    // The settle_game instruction has 8-byte discriminator + [u8;32] platform_seed
-    // + 1 byte climbs_attempted. Pull the seed bytes 8..40.
-    const ix = tx.transaction.message.compiledInstructions[0];
+    // The settle_game instruction has 8-byte discriminator + [u8;32]
+    // platform_seed + 1 byte climbs_attempted. Find the instruction by
+    // matching against our program ID — earlier instructions in the tx
+    // (e.g. compute-budget) would otherwise be picked by index.
+    const programId = new PublicKey(config.programId);
+    const accountKeys = tx.transaction.message.staticAccountKeys ?? [];
+    const ix = tx.transaction.message.compiledInstructions.find(
+      (i: any) => accountKeys[i.programIdIndex]?.equals(programId),
+    );
+    if (!ix) {
+      console.log(`    ${RED}✗ No instruction in settle tx targeted our program.${RESET}`);
+      process.exit(1);
+    }
     const data = Buffer.from(ix.data);
     const onChainSeed = data.slice(8, 40);
     console.log(`    Seed in settle tx: ${onChainSeed.toString("hex")}`);
