@@ -1,0 +1,1217 @@
+[
+  {
+    "description": "zero-seed step 0->1",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "17170644411800413892",
+    "expected_success": false
+  },
+  {
+    "description": "zero-seed step 1->2",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "17799754982097699673",
+    "expected_success": false
+  },
+  {
+    "description": "zero-seed step 2->3",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "16207813602593950577",
+    "expected_success": false
+  },
+  {
+    "description": "zero-seed step 3->4",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "17709289551662428188",
+    "expected_success": false
+  },
+  {
+    "description": "zero-seed step 4->5",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "7356675529265168640",
+    "expected_success": true
+  },
+  {
+    "description": "zero-seed step 5->6",
+    "platform_seed_hex": "0000000000000000000000000000000000000000000000000000000000000000",
+    "user_seed": "0",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "3571800032378491156",
+    "expected_success": true
+  },
+  {
+    "description": "0xff-seed step 0->1",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "16957302907541329635",
+    "expected_success": false
+  },
+  {
+    "description": "0xff-seed step 1->2",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "12317242150134362127",
+    "expected_success": true
+  },
+  {
+    "description": "0xff-seed step 2->3",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "17260514615610368691",
+    "expected_success": false
+  },
+  {
+    "description": "0xff-seed step 3->4",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "7419373082209322564",
+    "expected_success": true
+  },
+  {
+    "description": "0xff-seed step 4->5",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "4560778635154490985",
+    "expected_success": true
+  },
+  {
+    "description": "0xff-seed step 5->6",
+    "platform_seed_hex": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "user_seed": "18446744073709551615",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "16193783187429093206",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 0->1",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "7422062011291796567",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 1->2",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "14616117432608008328",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 2->3",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "9979324508246750473",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 3->4",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "10820462847910193591",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 4->5",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "6991360107753764033",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=1 step 5->6",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "1",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "3535617006721393769",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 0->1",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "14125333622272545920",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 1->2",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "9848265507412992202",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 2->3",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "9419891282601570839",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 3->4",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "5734686288595278365",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 4->5",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "11402610102535730",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=42 step 5->6",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "42",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "8751504365262582017",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 0->1",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "14415135415260036041",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 1->2",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "13400872534513990754",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 2->3",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "5781235427644419483",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 3->4",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "439287129194511162",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 4->5",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "10664924411217285535",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=12345 step 5->6",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "12345",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "8958905182220116983",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 0->1",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "11812355107913489945",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 1->2",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "14003949353040108838",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 2->3",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "7314247158536025032",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 3->4",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "1041117445048019714",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 4->5",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "16272224785738637386",
+    "expected_success": false
+  },
+  {
+    "description": "seed=alpha userSeed=3735928559 step 5->6",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "3735928559",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "1866977512009263674",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 0->1",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "2006837764053199990",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 1->2",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "4972962888766259315",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 2->3",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "506380547179656223",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 3->4",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "7029947319129034416",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 4->5",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "3194627299579023153",
+    "expected_success": true
+  },
+  {
+    "description": "seed=alpha userSeed=9999999999999999 step 5->6",
+    "platform_seed_hex": "616d726b65667277706a6b777c756f707c817a747581867f797a868b847e7f8b",
+    "user_seed": "9999999999999999",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "1011457842078662760",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 0->1",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "5094412116184039556",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 1->2",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "6411494215321729502",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 2->3",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "9079449635530538757",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 3->4",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "9169725041994595760",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 4->5",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "2984092523035720610",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=1 step 5->6",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "1",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "5446987922053222356",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 0->1",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "753255817886365747",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 1->2",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "10168155155018011102",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 2->3",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "1821748613693610477",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 3->4",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "9248055593088523326",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 4->5",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "7992827905194351788",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=42 step 5->6",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "42",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "15807496570811925966",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 0->1",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "9194147307332204846",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 1->2",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "9612021081482391595",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 2->3",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "17286587132749140836",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 3->4",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "2376886499531997192",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 4->5",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "4149410447978571431",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=12345 step 5->6",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "12345",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "15176309158991666730",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 0->1",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "12993836321417471100",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 1->2",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "14738231591329422266",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 2->3",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "2544551587273614343",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 3->4",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "8849755052284275073",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 4->5",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "15455795947186895973",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=3735928559 step 5->6",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "3735928559",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "14966838877833737027",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 0->1",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "6393028261058939599",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 1->2",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "12963711973359321333",
+    "expected_success": false
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 2->3",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "5206037217385799468",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 3->4",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "8106597284228847114",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 4->5",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "7757681382933876311",
+    "expected_success": true
+  },
+  {
+    "description": "seed=bravo userSeed=9999999999999999 step 5->6",
+    "platform_seed_hex": "62736379736778687e786c7d6d837d71827288827687778d877b8c7c928c8091",
+    "user_seed": "9999999999999999",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "11253608551491673412",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 0->1",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "9213159566419727486",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 1->2",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "2007766105383857979",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 2->3",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "14742960956672421361",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 3->4",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "15961214770422788799",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 4->5",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "16639997838420014952",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=1 step 5->6",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "1",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "7829915295586530619",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 0->1",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "13549398513135248131",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 1->2",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "4071322051492425197",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 2->3",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "3366990583823268552",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 3->4",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "17105359278506351",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 4->5",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "7390239192953277461",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=42 step 5->6",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "42",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "1866837175400080029",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 0->1",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "3205658847475906043",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 1->2",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "6744119892091858564",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 2->3",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "3812119024069625626",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 3->4",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "8095550669632511677",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 4->5",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "10964957957771901829",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=12345 step 5->6",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "12345",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "17181059338457941337",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 0->1",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "14797373134230583909",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 1->2",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "1110060230280333445",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 2->3",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "10621064944559605907",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 3->4",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "7980331159469993436",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 4->5",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "9308080344809579081",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=3735928559 step 5->6",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "3735928559",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "15026456189737846869",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 0->1",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "6553636874993649398",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 1->2",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "4415456133436986007",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 2->3",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "15602688628143981674",
+    "expected_success": false
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 3->4",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "46690087266636440",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 4->5",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "911937545545488105",
+    "expected_success": true
+  },
+  {
+    "description": "seed=charlie userSeed=9999999999999999 step 5->6",
+    "platform_seed_hex": "63696375706e6b6a706a7c777572717771837e7c79787e788a8583807f857f91",
+    "user_seed": "9999999999999999",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "7019633227979664452",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=1 step 0->1",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "17751373934462118760",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=1 step 1->2",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "1773410156178574304",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=1 step 2->3",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "8249365756129455573",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=1 step 3->4",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "15309710285743539326",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=1 step 4->5",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "10432696987760500179",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=1 step 5->6",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "1",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "7201074875039592857",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=42 step 0->1",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "10529562290614664569",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=42 step 1->2",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "15536027217474519863",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=42 step 2->3",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "9748308892230599252",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=42 step 3->4",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "6541204331812623718",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=42 step 4->5",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "12606474016752279161",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=42 step 5->6",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "42",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "10138659334740447163",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 0->1",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "6165904449678981798",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 1->2",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "8279582543973589118",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 2->3",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "4774312350361087782",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 3->4",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "6738448595411367894",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 4->5",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "13709024133562266987",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=12345 step 5->6",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "12345",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "16269676948115857788",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 0->1",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "13088313709556472615",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 1->2",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "13162079949604792215",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 2->3",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "13756623638657315108",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 3->4",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "18077550188331160841",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 4->5",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "10932157808390383403",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=3735928559 step 5->6",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "3735928559",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "11443427647381466691",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 0->1",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 1,
+    "success_probability_bps": 7307,
+    "expected_random": "1014774561209852662",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 1->2",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 2,
+    "success_probability_bps": 6861,
+    "expected_random": "6049540452398153267",
+    "expected_success": true
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 2->3",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 3,
+    "success_probability_bps": 6107,
+    "expected_random": "17657254076348030428",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 3->4",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 4,
+    "success_probability_bps": 5320,
+    "expected_random": "17506732807166869004",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 4->5",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 5,
+    "success_probability_bps": 4750,
+    "expected_random": "14888002080831046594",
+    "expected_success": false
+  },
+  {
+    "description": "seed=delta userSeed=9999999999999999 step 5->6",
+    "platform_seed_hex": "64666e7765696b737c6a6e7078816f73757d8674787a828b797d7f87907e8284",
+    "user_seed": "9999999999999999",
+    "step": 6,
+    "success_probability_bps": 4750,
+    "expected_random": "1760893627804617722",
+    "expected_success": true
+  },
+  {
+    "description": "prob 0 always fails",
+    "platform_seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 0,
+    "expected_random": "4771848208421651531",
+    "expected_success": false
+  },
+  {
+    "description": "prob 10000 always wins",
+    "platform_seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 10000,
+    "expected_random": "4771848208421651531",
+    "expected_success": true
+  },
+  {
+    "description": "prob 5000 (50%)",
+    "platform_seed_hex": "0101010101010101010101010101010101010101010101010101010101010101",
+    "user_seed": "1",
+    "step": 1,
+    "success_probability_bps": 5000,
+    "expected_random": "4771848208421651531",
+    "expected_success": true
+  }
+]

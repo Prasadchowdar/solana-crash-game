@@ -1,0 +1,122 @@
+# --------------------------------------------------------------------
+# One-command spin-up of the entire crash-game stack:
+#   docker compose up
+#
+# What it does:
+#   1. Starts PostgreSQL (volume-persisted)
+#   2. Starts solana-test-validator on its own container
+#   3. Builds + starts the backend, which on first run will:
+#        - Wait for postgres & validator
+#        - Generate an admin keypair (persisted in a volume)
+#        - Airdrop SOL to admin
+#        - Deploy crash_game.so to the validator
+#        - Run Prisma migrations
+#        - Initialize the on-chain GameConfig + Treasury
+#        - Generate the backend authority keypair
+#        - Start the Express API on :3001
+#
+# Prereqs on the host BEFORE running `docker compose up`:
+#   1. Run `anchor build` once to produce target/deploy/crash_game.so
+#      (the Dockerfile COPYs it into the image).
+#
+# The React client is intentionally NOT dockerized — run it with
+# `cd client && npm run dev` so you get hot reload.
+# --------------------------------------------------------------------
+services:
+  postgres:
+    image: postgres:16
+    container_name: crashgame-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: crashgame
+      POSTGRES_USER: crashgame
+      POSTGRES_PASSWORD: crashgame
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crashgame -d crashgame"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  validator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crashgame-validator
+    # Anza doesn't ship aarch64-linux Solana builds, so we always run the
+    # x86_64 image (native on Linux hosts, Rosetta-emulated on Apple Silicon).
+    platform: linux/amd64
+    restart: unless-stopped
+    # Generate a CLI keypair first (the validator requires one to start),
+    # then launch the test validator. We bind to the container's own IP
+    # rather than 0.0.0.0 because v3.x's gossip module panics on the
+    # unspecified address.
+    command:
+      - bash
+      - -c
+      - |
+        mkdir -p /root/.config/solana
+        if [ ! -f /root/.config/solana/id.json ]; then
+          solana-keygen new --no-bip39-passphrase --silent -o /root/.config/solana/id.json
+        fi
+        IP=$$(hostname -i | awk '{print $$1}')
+        echo "Binding validator to $$IP"
+        exec solana-test-validator \
+          --reset \
+          --bind-address "$$IP" \
+          --rpc-port 8899 \
+          --gossip-host "$$IP" \
+          --gossip-port 8001 \
+          --faucet-port 9900 \
+          --ledger /ledger
+    ports:
+      - "8899:8899"
+      - "8900:8900"
+    volumes:
+      - validator_ledger:/ledger
+    healthcheck:
+      test:
+        - "CMD-SHELL"
+        - "solana cluster-version -u http://localhost:8899 > /dev/null"
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: crashgame-backend
+    platform: linux/amd64
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      validator:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://crashgame:crashgame@postgres:5432/crashgame
+      SOLANA_RPC_URL: http://validator:8899
+      SOLANA_WS_URL: ws://validator:8900
+      PROGRAM_ID: 7Qzs6b4XXEwKw8cBrdz3YabA9x8LD37xUScsSmzTmEho
+      ADMIN_KEYPAIR_PATH: /app/backend/keys/admin-keypair.json
+      BACKEND_AUTHORITY_KEYPAIR_PATH: /app/backend/keys/backend-authority.json
+      IDL_PATH: /app/idl/crash_game.json
+      MIN_BET_LAMPORTS: "10000000"
+      MAX_BET_LAMPORTS: "100000000"
+      HOUSE_EDGE_BPS: "500"
+      PORT: "3001"
+    ports:
+      - "3001:3001"
+    volumes:
+      - backend_keys:/app/backend/keys
+    working_dir: /app/backend
+    command: ["bash", "./entrypoint.sh"]
+
+volumes:
+  postgres_data:
+  validator_ledger:
+  backend_keys:

@@ -1,0 +1,230 @@
+:root {
+  --bg: #0e1116;
+  --panel: #161b22;
+  --panel-2: #1c2330;
+  --border: #2a3140;
+  --text: #e6edf3;
+  --muted: #8b949e;
+  --accent: #58a6ff;
+  --green: #3fb950;
+  --red: #f85149;
+  --yellow: #d29922;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  background: var(--bg);
+  color: var(--text);
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 24px;
+  min-height: 100vh;
+}
+
+.container {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+h1 {
+  font-size: 24px;
+  margin: 0;
+}
+h2 {
+  font-size: 16px;
+  margin: 0 0 12px 0;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.spacer { flex: 1; }
+
+.muted { color: var(--muted); }
+.mono { font-family: ui-monospace, "SF Mono", Menlo, monospace; }
+.small { font-size: 12px; }
+
+button {
+  background: var(--panel-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+}
+button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+button.primary {
+  background: var(--accent);
+  color: #0e1116;
+  border-color: var(--accent);
+  font-weight: 600;
+}
+button.danger {
+  background: var(--red);
+  color: white;
+  border-color: var(--red);
+}
+button.success {
+  background: var(--green);
+  color: #0e1116;
+  border-color: var(--green);
+  font-weight: 600;
+}
+
+input {
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  padding: 8px 10px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  width: 140px;
+}
+
+.ladder {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.rung {
+  flex: 1;
+  min-width: 80px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  text-align: center;
+  background: var(--panel-2);
+  position: relative;
+}
+.rung.current {
+  border-color: var(--green);
+  background: rgba(63, 185, 80, 0.1);
+}
+.rung.passed {
+  background: rgba(63, 185, 80, 0.04);
+  border-color: rgba(63, 185, 80, 0.3);
+}
+.rung.bust {
+  border-color: var(--red);
+  background: rgba(248, 81, 73, 0.15);
+}
+.rung-step {
+  font-size: 11px;
+  color: var(--muted);
+}
+.rung-mult {
+  font-size: 18px;
+  font-weight: 600;
+  margin: 4px 0;
+}
+.rung-prob {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.banner {
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+}
+.banner.win {
+  background: rgba(63, 185, 80, 0.15);
+  border: 1px solid var(--green);
+  color: var(--green);
+}
+.banner.loss {
+  background: rgba(248, 81, 73, 0.15);
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+.banner.error {
+  background: rgba(248, 81, 73, 0.1);
+  border: 1px solid var(--red);
+  color: var(--red);
+}
+
+.history-item {
+  display: grid;
+  grid-template-columns: 60px 80px 80px 1fr 100px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.history-item:last-child {
+  border-bottom: none;
+}
+.tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+}
+.tag.won {
+  background: rgba(63, 185, 80, 0.2);
+  color: var(--green);
+}
+.tag.lost {
+  background: rgba(248, 81, 73, 0.2);
+  color: var(--red);
+}
+.steps-bar {
+  display: flex;
+  gap: 2px;
+}
+.step-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--panel-2);
+  border: 1px solid var(--border);
+}
+.step-dot.success { background: var(--green); border-color: var(--green); }
+.step-dot.fail { background: var(--red); border-color: var(--red); }
+.step-dot.cashout { background: var(--accent); border-color: var(--accent); }
+
+.spinner {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--muted);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

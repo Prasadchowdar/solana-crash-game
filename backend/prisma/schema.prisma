@@ -1,0 +1,67 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum GameStatus {
+  PREPARED // Backend has committed to seedHash; awaiting player's userSeed
+  CREATED  // Tx built (both seeds locked) but not yet confirmed on-chain
+  ACTIVE   // Confirmed on-chain; player is climbing
+  WON      // Cashed out (or jackpot) and settled
+  LOST     // Busted on a climb and settled
+}
+
+enum StepAction {
+  CLIMB
+  CASH_OUT
+}
+
+model Game {
+  id             String     @id @default(uuid())
+  playerWallet   String
+  betLamports    BigInt
+  // Platform seed kept private until settle. Stored as 64-char hex.
+  platformSeed   String
+  // User-supplied randomness; u64 stored as decimal string. Null until the
+  // player submits it in /api/game/start (after seeing the seedHash from
+  // /api/game/prepare — this two-round protocol prevents the backend from
+  // grinding seeds against a known userSeed).
+  userSeed       String?
+  seedHash       String     // hex of SHA-256(platformSeed)
+  stepsCompleted Int        @default(0) // climbs the player has actually completed (= current ladder step)
+  status         GameStatus @default(CREATED)
+  prizeLamports  BigInt?
+  createTxSig    String?
+  settleTxSig    String?
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+
+  steps GameStep[]
+
+  @@index([playerWallet, status])
+  @@index([status])
+  @@map("games")
+}
+
+model GameStep {
+  id                    String     @id @default(uuid())
+  gameId                String
+  game                  Game       @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  // Step the player is currently AT when this action was taken (0..6).
+  // For CLIMB: the climb attempts to move to currentStep + 1.
+  // For CASH_OUT: prize = bet * multiplier[currentStep] / 100.
+  currentStep           Int
+  fromMultiplier        Int
+  toMultiplier          Int        // For CASH_OUT, equal to fromMultiplier.
+  successProbabilityBps Int        // 0 for CASH_OUT.
+  success               Boolean    // true for any non-failing climb and any cashout.
+  action                StepAction
+  createdAt             DateTime   @default(now())
+
+  @@index([gameId])
+  @@map("game_steps")
+}

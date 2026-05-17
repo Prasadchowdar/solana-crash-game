@@ -1,0 +1,22 @@
+**/node_modules
+**/dist
+**/.next
+.git
+.env
+.env.local
+**/.DS_Store
+*.log
+.anchor
+.surfpool
+/tmp
+test-ledger
+backend/keys
+# Ignore Rust build artifacts EXCEPT the .so we explicitly COPY in Dockerfile.
+target/debug
+target/release
+target/sbf-solana-solana
+target/bpfel-unknown-unknown
+target/idl/*
+target/types
+!target/idl/crash_game.json
+client/dist

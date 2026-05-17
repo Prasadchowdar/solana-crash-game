@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "solana-test-validator",
+      "runtimeExecutable": "solana-test-validator",
+      "runtimeArgs": ["--reset", "--quiet", "--ledger", "/tmp/test-ledger"],
+      "port": 8899
+    },
+    {
+      "name": "backend-api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "backend"],
+      "port": 3001
+    },
+    {
+      "name": "react-client",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "client"],
+      "port": 5173
+    }
+  ]
+}
