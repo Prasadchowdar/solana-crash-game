@@ -2,6 +2,10 @@
 
 A step-based multiplier crash game built on Solana. Players bet SOL, climb a 6-step ladder (1x → 1.3x → 1.8x → 2.8x → 5x → 10x → 20x), and cash out at any step. Every outcome is **committed before the game starts** (via SHA-256 commit-reveal) so the player can verify the platform did not cheat.
 
+![Crash Game gameplay — minimal React client showing the ladder, wallet balance, and game history with wins/losses](docs/gameplay.png)
+
+*Minimal React client: bet, climb the ladder, cash out. The history panel shows real on-chain outcomes — including a 20x jackpot (+2.0 SOL). Every game is independently verifiable via `npm run verify`.*
+
 ```
                      ┌─────────────────────────────────────┐
                      │   React client  (port 5173)         │
