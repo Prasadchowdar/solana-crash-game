@@ -18,6 +18,7 @@ import {
   prepareGameSchema,
   startGameSchema,
 } from "../schemas";
+import { assertChainReadyOrHeal } from "../services/bootstrap";
 
 export const gameRouter = Router();
 
@@ -66,6 +67,9 @@ gameRouter.post(
       prepareGameSchema,
       req.body,
     );
+    // Guard: never start a game against a missing program/config. If the
+    // validator wiped state, this self-heals before we accept the bet.
+    await assertChainReadyOrHeal();
     const result = await prepareGame(body);
     res.json(result);
   }),

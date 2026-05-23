@@ -54,6 +54,16 @@ services:
     # then launch the test validator. We bind to the container's own IP
     # rather than 0.0.0.0 because v3.x's gossip module panics on the
     # unspecified address.
+    #
+    # CRITICAL: we do NOT pass --reset. The /ledger volume persists, so if the
+    # validator crashes and `restart: unless-stopped` brings it back, it
+    # RESUMES the existing ledger — the deployed program + GameConfig + Treasury
+    # all survive. With --reset, every restart would wipe the program and the
+    # backend (which only deploys once at startup) would never redeploy it,
+    # breaking every transaction with "program does not exist".
+    #
+    # Genesis is created automatically on the first run when /ledger is empty.
+    # For a truly clean slate: `docker compose down -v` (removes the volume).
     command:
       - bash
       - -c
@@ -63,14 +73,21 @@ services:
           solana-keygen new --no-bip39-passphrase --silent -o /root/.config/solana/id.json
         fi
         IP=$$(hostname -i | awk '{print $$1}')
+        RESET_FLAG=""
+        if [ ! -d /ledger/rocksdb ]; then
+          echo "No existing ledger — fresh genesis"
+        else
+          echo "Existing ledger found — resuming (program + state preserved)"
+        fi
         echo "Binding validator to $$IP"
         exec solana-test-validator \
-          --reset \
+          $$RESET_FLAG \
           --bind-address "$$IP" \
           --rpc-port 8899 \
           --gossip-host "$$IP" \
           --gossip-port 8001 \
           --faucet-port 9900 \
+          --limit-ledger-size 50000000 \
           --ledger /ledger
     ports:
       - "8899:8899"
@@ -105,6 +122,11 @@ services:
       ADMIN_KEYPAIR_PATH: /app/backend/keys/admin-keypair.json
       BACKEND_AUTHORITY_KEYPAIR_PATH: /app/backend/keys/backend-authority.json
       IDL_PATH: /app/idl/crash_game.json
+      # Used by the backend self-heal routine to redeploy the program if the
+      # validator ever wipes it.
+      PROGRAM_SO_PATH: /app/program/crash_game.so
+      PROGRAM_KEYPAIR_PATH: /app/program/crash_game-keypair.json
+      TREASURY_TARGET_SOL: "50"
       MIN_BET_LAMPORTS: "10000000"
       MAX_BET_LAMPORTS: "100000000"
       HOUSE_EDGE_BPS: "500"

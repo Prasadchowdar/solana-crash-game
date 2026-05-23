@@ -20,7 +20,7 @@ import { config } from "../config";
 // Pull the IDL straight from the Anchor build output. This way the backend
 // stays in sync with the on-chain program at compile time. Path is
 // configurable via IDL_PATH (set in Docker, default works for local dev).
-const idl = JSON.parse(fs.readFileSync(config.idlPath, "utf-8")) as Idl;
+export const idl = JSON.parse(fs.readFileSync(config.idlPath, "utf-8")) as Idl;
 
 export const PROGRAM_ID = new PublicKey(config.programId);
 

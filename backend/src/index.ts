@@ -5,6 +5,7 @@ import { config } from "./config";
 import { configRouter } from "./routes/config";
 import { gameRouter } from "./routes/game";
 import { GameError } from "./services/game";
+import { ensureChainReady, startSelfHealLoop } from "./services/bootstrap";
 
 const app = express();
 app.use(cors());
@@ -24,6 +25,12 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   res.status(500).json({ error: err?.message ?? "internal server error" });
 });
 
-app.listen(config.port, () => {
+app.listen(config.port, async () => {
   console.log(`Crash game backend listening on http://localhost:${config.port}`);
+  // Make sure the chain is in the right state at boot, then keep it that way.
+  // This is what makes the system survive validator crashes/wipes: if the
+  // program or GameConfig ever go missing, the backend re-establishes them.
+  await ensureChainReady();
+  startSelfHealLoop();
+  console.log("Self-heal loop started — chain state will be auto-maintained.");
 });

@@ -25,6 +25,17 @@ export const config = {
   idlPath:
     process.env.IDL_PATH ??
     path.resolve(__dirname, "..", "..", "target", "idl", "crash_game.json"),
+  // Used by the self-heal routine to redeploy the program if the validator
+  // ever wipes it. Override in Docker (/app/program/...).
+  programSoPath:
+    process.env.PROGRAM_SO_PATH ??
+    path.resolve(__dirname, "..", "..", "target", "deploy", "crash_game.so"),
+  programKeypairPath:
+    process.env.PROGRAM_KEYPAIR_PATH ??
+    path.resolve(__dirname, "..", "..", "target", "deploy", "crash_game-keypair.json"),
+  treasuryTargetSol: Number(process.env.TREASURY_TARGET_SOL ?? "50"),
+  // How often the self-heal loop checks the chain is in the right state.
+  selfHealIntervalMs: Number(process.env.SELF_HEAL_INTERVAL_MS ?? "30000"),
   minBetLamports: BigInt(process.env.MIN_BET_LAMPORTS ?? "10000000"),
   maxBetLamports: BigInt(process.env.MAX_BET_LAMPORTS ?? "100000000"),
   houseEdgeBps: Number(process.env.HOUSE_EDGE_BPS ?? "500"),
