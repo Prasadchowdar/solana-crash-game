@@ -7,12 +7,19 @@ client/dist/
 backend/dist/
 
 # --- Rust / Anchor ---
-# Ignore everything under target/ EXCEPT the program keypair, which defines
-# the program ID and must stay consistent across builds/deploys.
+# Ignore everything under target/ EXCEPT the artifacts needed to run the
+# project with ONLY Docker (no Rust/Anchor toolchain required by evaluators):
+#   - crash_game-keypair.json : defines the program ID (must stay stable)
+#   - crash_game.so           : the compiled program the Dockerfile deploys
+#   - crash_game.json (IDL)   : consumed by the backend Anchor client
 target/**
 !target/deploy/
 target/deploy/*
 !target/deploy/crash_game-keypair.json
+!target/deploy/crash_game.so
+!target/idl/
+target/idl/*
+!target/idl/crash_game.json
 .anchor/
 **/*.rs.bk
 

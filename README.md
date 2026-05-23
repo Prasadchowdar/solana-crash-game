@@ -103,15 +103,47 @@ cd client && npm run dev           # http://localhost:5173
 
 Open **http://localhost:5173**, click "⬇ Airdrop 1 SOL", and play.
 
-### Setup (Docker, 1 command)
+### Setup (Docker only — for reviewers, ZERO toolchain needed)
 
-After running `anchor build` once to produce `target/deploy/crash_game.so`:
+You do **not** need Rust, Anchor, Solana, or Node installed — **only Docker**. The
+compiled program (`target/deploy/crash_game.so`) and IDL are committed to the
+repo, so nothing has to be built locally.
 
 ```bash
-docker compose up
+# 1. Clone
+git clone https://github.com/Prasadchowdar/crash-game && cd crash-game
+
+# 2. Copy env (no edits needed)
+cp .env.example .env
+
+# 3. Start everything: Postgres + Solana validator + backend.
+#    The backend auto-deploys the program, initializes config, funds the
+#    treasury, and self-heals if the validator ever restarts.
+docker compose up -d
+
+# 4. Play a full game end-to-end (runs INSIDE the backend container)
+docker exec crashgame-backend node dist/scripts/smokeTest.js
+
+# 5. Prove it was provably fair (use a gameId from step 4's output)
+docker exec crashgame-backend node dist/scripts/verifyGame.js <gameId>
 ```
 
-That starts Postgres + Solana validator + the backend (with auto-deploy + auto-bootstrap). The React client still runs locally via `cd client && npm run dev` (so you keep hot reload).
+Steps 4–5 prove the entire system — contract, RNG, settlement, provably-fair
+verification — without anything installed except Docker.
+
+**Optional — the browser UI.** The React client is intentionally not in Docker
+(the spec says the client is minimal and not evaluated). To see it, you need
+Node installed:
+
+```bash
+cd client && npm install && npm run dev    # http://localhost:5173
+```
+
+> **Apple Silicon (M1/M2/M3) note:** the Solana validator is an x86-64 binary
+> running under Rosetta emulation in Docker. Give Docker Desktop **6–8 GB RAM**
+> (Settings → Resources) so the validator isn't killed during startup. On Linux
+> x86 hosts it runs natively and this isn't a concern. Either way, the backend
+> self-heal redeploys the program automatically if the validator restarts.
 
 ---
 
