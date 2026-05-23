@@ -66,7 +66,7 @@ Install once on your machine:
 
 ```bash
 # 1. Clone and enter
-git clone <repo-url> crash-game && cd crash-game
+git clone https://github.com/Prasadchowdar/solana-crash-game && cd solana-crash-game
 
 # 2. Copy env template (no edits needed for local dev)
 cp .env.example .env
@@ -111,7 +111,7 @@ repo, so nothing has to be built locally.
 
 ```bash
 # 1. Clone
-git clone https://github.com/Prasadchowdar/crash-game && cd crash-game
+git clone https://github.com/Prasadchowdar/solana-crash-game && cd solana-crash-game
 
 # 2. Copy env (no edits needed)
 cp .env.example .env
@@ -431,9 +431,20 @@ All POST bodies are zod-validated. Malformed inputs return 400 with a per-field 
 
 ## Troubleshooting
 
+**`./entrypoint.sh: line 4: $'\r': command not found` (Windows)**
+This was a CRLF line-ending issue — older Windows clones converted shell scripts to CRLF, which breaks bash inside the Linux container. Fixed by `.gitattributes` (forces LF for `*.sh`). If you have an old clone, delete it and **re-clone fresh** so the line-ending rules apply.
+
+**`docker compose up` fails with `lookup registry-1.docker.io: no such host`**
+This is a network/DNS problem on the host, not the project — Docker can't reach Docker Hub to pull the base images (`postgres:16`, `node:20-bookworm`). Fixes: restart Docker Desktop (clears its stuck DNS resolver), ensure a stable internet connection, or add `"dns": ["8.8.8.8", "1.1.1.1"]` in Docker Desktop → Settings → Docker Engine. Then retry.
+
+**Validator gets killed during startup (Apple Silicon / low RAM)**
+The Solana validator is x86-64 running under Rosetta on ARM Macs and is memory-hungry during init. Give Docker Desktop **6–8 GB RAM** (Settings → Resources). The backend self-heal will redeploy the program automatically once the validator is back up.
+
 **`TreasuryUnderfunded` when starting a game**
-The treasury can't cover the max possible payout for your bet (`bet × 20`). Top up:
+The treasury can't cover the max possible payout for your bet (`bet × 20`). The backend self-heal tops it up automatically every 30s, or force it:
 ```bash
+docker exec crashgame-backend node dist/scripts/initProgram.js   # in Docker
+# or for local dev:
 cd backend && npm run init:program
 ```
 It's idempotent and tops the treasury up to 50 SOL.
