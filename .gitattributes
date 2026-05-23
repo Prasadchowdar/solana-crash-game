@@ -1,0 +1,16 @@
+# Normalize line endings across platforms.
+# Without this, Windows clones get CRLF line endings, which breaks shell
+# scripts (e.g. entrypoint.sh) when they run inside the Linux containers:
+#   ./entrypoint.sh: line 4: $'\r': command not found
+# Forcing LF for shell scripts keeps `docker compose up` working on any OS.
+
+* text=auto eol=lf
+*.sh text eol=lf
+
+# Binary files — never touch their bytes.
+*.so binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.pdf binary
+*.ico binary
